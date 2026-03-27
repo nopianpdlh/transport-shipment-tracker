@@ -1,0 +1,5 @@
+.sisyphus
+.sisyphus/
+node_modules/
+dist/
+*.log
