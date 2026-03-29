@@ -435,10 +435,7 @@ const getProgressPercent = (count: number) => {
               </p>
               <h3 class="mt-2 text-xl font-semibold text-slate-900">Assignment and movement overview</h3>
             </div>
-            <p class="max-w-2xl text-sm leading-6 text-slate-600">
-              Desktop stays optimized for quick route scanning, while mobile keeps the same
-              shipment details in structured cards.
-            </p>
+           
           </div>
         </div>
 
@@ -515,7 +512,7 @@ const getProgressPercent = (count: number) => {
                 <td class="px-5 py-4 text-right lg:px-6">
                   <RouterLink
                     :to="{ name: 'shipment-detail', params: { id: shipment.id } }"
-                    class="inline-flex min-h-11 items-center justify-center rounded-md border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-100"
+                    class="inline-flex min-h-11 min-w-36 items-center justify-center whitespace-nowrap rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-900 transition hover:bg-slate-100 lg:px-3.5 lg:text-sm"
                   >
                     Open details
                   </RouterLink>
