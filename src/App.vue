@@ -32,7 +32,7 @@ onUnmounted(() => {
           </span>
 
           <span class="brand-copy">
-            <span class="brand-eyebrow">Jeje Harapan-inspired workspace</span>
+            <span class="brand-eyebrow">Jeje Harapan Transindo</span>
             <span class="brand-title">Shipment Control Center</span>
             <span class="brand-subtitle">
               Operational visibility for seeded routes, transporter assignments, and realtime

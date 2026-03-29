@@ -36,14 +36,14 @@ const assignmentStatusBadgeStyles: Record<AssignmentStatus, string> = {
 }
 
 const transportStatusSupportingCopy: Record<TransportStatus, string> = {
-  Pending: 'The shipment is staged and waiting to begin its route.',
-  'In Transit': 'The route is active and the movement is already underway.',
-  Delivered: 'The shipment has completed its route and reached destination.',
+  Pending: 'The shipment is staged and ready to depart.',
+  'In Transit': 'The route is active and moving as planned.',
+  Delivered: 'The shipment has completed its route.',
 }
 
 const assignmentStatusSupportingCopy: Record<AssignmentStatus, string> = {
-  assigned: 'A transporter is already linked and visible in this shipment record.',
-  unassigned: 'Dispatch still needs a transporter selection before handoff.',
+  assigned: 'A transporter is already linked to this shipment.',
+  unassigned: 'A transporter still needs to be assigned.',
 }
 
 const assignedTransporter = computed(() => {
@@ -90,18 +90,18 @@ const shipmentTitle = computed(() =>
 
 const shipmentSupportingCopy = computed(() => {
   if (showNotFoundState.value || showFallbackNotFoundState.value) {
-    return 'No seeded shipment matches this ID. Use the back action to return to the shipment board.'
+    return 'No seeded shipment matches this ID. Return to the shipment board to continue.'
   }
 
   if (showErrorState.value) {
-    return 'The shipment workspace could not be prepared. Review the load issue below and retry from this page.'
+    return 'The shipment workspace could not be prepared. Review the issue below and retry.'
   }
 
   if (showLoadingState.value) {
-    return 'Preparing the routed record, assignment context, and current seeded transport status.'
+    return 'Preparing route, assignment, and current transport status.'
   }
 
-  return 'Review route fit, vehicle requirements, and assignment readiness from one focused workspace.'
+  return 'Review route fit, vehicle requirements, and assignment readiness in one focused workspace.'
 })
 
 const transportSupportingText = computed(() => {
@@ -118,7 +118,7 @@ const assignmentSupportingText = computed(() => {
 
 const assignmentWorkspaceCopy = computed(() =>
   selectedShipment.value?.assignmentStatus === 'assigned'
-    ? 'You can keep the current transporter or choose a different seeded transporter to reassign this shipment.'
+    ? 'Keep the current transporter or choose another seeded option to reassign this shipment.'
     : 'Choose an available transporter from the seeded roster and submit to confirm assignment.',
 )
 
@@ -274,10 +274,88 @@ watch(
               <span>Vehicle fit</span>
             </div>
             <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">
-              <span class="font-semibold text-slate-900">{{ assignmentDetails }}</span>
-              <span>Assignment view</span>
+              <span class="font-semibold text-slate-900 capitalize">
+                {{ selectedShipment.assignmentStatus }}
+              </span>
+              <span>Assignment status</span>
             </div>
           </div>
+
+          <article
+            v-if="selectedShipment"
+            class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+          >
+            <div class="border-b border-slate-200 bg-slate-50 px-5 py-4 lg:px-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                Assignment workspace
+              </p>
+              <h3 class="mt-2 text-xl font-semibold text-slate-900">Assign or reassign transporter</h3>
+              <p class="mt-2 text-sm leading-6 text-slate-600">
+                {{ assignmentWorkspaceCopy }}
+              </p>
+            </div>
+
+            <div class="grid gap-4 p-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:p-6">
+              <div
+                class="rounded-xl border border-slate-200 p-4 shadow-sm"
+                style="background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-muted) 100%)"
+              >
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                  Current assignment
+                </p>
+                <p class="mt-2 text-lg font-semibold text-slate-900">{{ assignmentDetails }}</p>
+                <p class="mt-2 text-sm leading-6 text-slate-600">
+                  {{ assignmentSupportingText }}
+                </p>
+              </div>
+
+              <form class="space-y-4" @submit.prevent="handleAssignmentSubmit">
+                <div class="space-y-2">
+                  <label for="transporter-id" class="block text-sm font-medium text-slate-900">
+                    Transporter selection
+                  </label>
+                  <select
+                    id="transporter-id"
+                    v-model="selectedTransporterId"
+                    aria-describedby="transporter-id-help"
+                    class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  >
+                    <option value="">Select a transporter</option>
+                    <option
+                      v-for="transporter in transporters"
+                      :key="transporter.id"
+                      :value="transporter.id"
+                    >
+                      {{ transporter.name }} ({{ transporter.id }})
+                    </option>
+                  </select>
+                  <p id="transporter-id-help" class="text-sm leading-6 text-slate-600">
+                  Choose from the seeded roster. Submitting without a selection shows a validation
+                  message before assignment runs.
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  class="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  :disabled="isAssigning"
+                >
+                  {{ assignmentButtonLabel }}
+                </button>
+
+                <div
+                  v-if="assignmentFeedbackMessage"
+                  class="rounded-xl border px-4 py-3 text-sm shadow-sm"
+                  :class="assignmentFeedbackPanelClasses"
+                  :role="assignmentFeedbackType === 'success' ? 'status' : 'alert'"
+                  :aria-live="assignmentFeedbackType === 'success' ? 'polite' : 'assertive'"
+                  aria-atomic="true"
+                >
+                  {{ assignmentFeedbackMessage }}
+                </div>
+              </form>
+            </div>
+          </article>
         </div>
 
         <aside
@@ -305,12 +383,6 @@ watch(
                 </span>
               </div>
 
-              <div class="rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                <p class="text-sm text-slate-600">Assigned transporter</p>
-                <p class="mt-1 text-lg font-semibold text-slate-900">{{ assignmentDetails }}</p>
-                <p class="mt-1 text-sm leading-6 text-slate-600">{{ assignmentSupportingText }}</p>
-              </div>
-
               <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 <div class="rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm">
                   <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
@@ -324,10 +396,10 @@ watch(
 
                 <div class="rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm">
                   <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                    Transport pulse
+                    Assignment pulse
                   </dt>
                   <dd class="mt-2 text-sm font-semibold text-slate-900">
-                    {{ transportSupportingText }}
+                    {{ assignmentSupportingText }}
                   </dd>
                 </div>
               </dl>
@@ -340,8 +412,7 @@ watch(
             </p>
             <p class="mt-4 text-lg font-semibold text-slate-900">Preparing shipment detail.</p>
             <p class="mt-2 text-sm leading-6 text-slate-600">
-              The page is loading the seeded route, assignment record, and transporter roster for
-              this shipment.
+              Loading the route, assignment record, and transporter roster for this shipment.
             </p>
           </template>
 
@@ -386,8 +457,8 @@ watch(
           </p>
           <h3 class="text-xl font-semibold text-slate-900">Gathering the latest shipment record.</h3>
           <p class="text-sm leading-6 text-slate-600">
-            Fetching seeded route context, current assignment data, and transporter options so this
-            detail workspace can render cleanly.
+            Fetching route context, assignment data, and transporter options so this workspace can
+            render cleanly.
           </p>
         </div>
 
@@ -419,7 +490,7 @@ watch(
           <h3 class="text-xl font-semibold text-slate-900">No shipment matches {{ id }}.</h3>
           <p class="max-w-2xl text-sm leading-6 text-slate-600">
             This workspace only shows seeded shipment records. The requested identifier is not
-            available, so there is no route, assignment, or transporter data to review here.
+            available here.
           </p>
           <div>
             <RouterLink
@@ -479,17 +550,13 @@ watch(
             Recovery guidance
           </p>
           <p class="mt-4 text-sm leading-6 text-rose-900">
-            The detail page keeps your current route context in place. Retrying will request the
-            same shipment record again through the existing store loading flow.
+            Retrying requests the same shipment again through the existing loading flow.
           </p>
         </aside>
       </div>
     </div>
 
-    <div
-      v-else-if="selectedShipment"
-      class="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(21rem,0.9fr)]"
-    >
+    <div v-else-if="selectedShipment" class="space-y-4">
       <div class="space-y-4">
         <div class="grid gap-4 sm:grid-cols-2">
           <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -539,36 +606,33 @@ watch(
                 {{ selectedShipment.assignmentStatus }}
               </span>
             </div>
-            <p class="mt-3 text-base font-semibold text-slate-900">{{ assignmentDetails }}</p>
-            <p class="mt-2 text-sm leading-6 text-slate-600">{{ assignmentSupportingText }}</p>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              {{ assignmentSupportingText }}
+            </p>
           </article>
         </div>
 
-        <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div class="border-b border-slate-200 bg-slate-50 px-5 py-4 lg:px-6">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-              Operational brief
-            </p>
-            <h3 class="mt-2 text-xl font-semibold text-slate-900">Route and dispatch context</h3>
-          </div>
-
-          <div class="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(17rem,0.9fr)] lg:p-6">
-            <div class="space-y-4">
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                  Movement lane
-                </p>
-                <p class="mt-2 text-xl font-semibold text-slate-900">
-                  {{ selectedShipment.origin }} to {{ selectedShipment.destination }}
-                </p>
-                <p class="mt-2 text-sm leading-6 text-slate-600">{{ selectedShipment.route }}</p>
-              </div>
-
-              <p class="text-sm leading-6 text-slate-600">
-                Keep route context, vehicle fit, and assignment readiness in view while reviewing
-                the current shipment.
+          <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-200 bg-slate-50 px-5 py-4 lg:px-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                Operational brief
               </p>
+              <h3 class="mt-2 text-xl font-semibold text-slate-900">Dispatch readiness summary</h3>
             </div>
+
+            <div class="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(17rem,0.9fr)] lg:p-6">
+              <div class="space-y-4">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                    Dispatch note
+                  </p>
+                  <p class="mt-2 text-sm leading-6 text-slate-600">{{ selectedShipment.route }}</p>
+                </div>
+
+                <p class="text-sm leading-6 text-slate-600">
+                  Keep route, vehicle fit, and assignment action aligned before dispatch.
+                </p>
+              </div>
 
             <dl class="grid gap-3">
               <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -587,120 +651,17 @@ watch(
                 </dd>
               </div>
 
-              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                  Current transporter
-                </dt>
-                <dd class="mt-2 text-sm font-semibold text-slate-900">{{ assignmentDetails }}</dd>
-              </div>
-            </dl>
-          </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+                    Transport pulse
+                  </dt>
+                  <dd class="mt-2 text-sm font-semibold text-slate-900">{{ transportSupportingText }}</dd>
+                </div>
+              </dl>
+            </div>
         </article>
       </div>
 
-      <aside class="space-y-4">
-        <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div class="border-b border-slate-200 bg-slate-50 px-5 py-4 lg:px-6">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-              Assignment workspace
-            </p>
-            <h3 class="mt-2 text-xl font-semibold text-slate-900">Assign or reassign transporter</h3>
-            <p class="mt-2 text-sm leading-6 text-slate-600">
-              {{ assignmentWorkspaceCopy }}
-            </p>
-          </div>
-
-          <div class="space-y-4 p-5 lg:p-6">
-            <div
-              class="rounded-xl border border-slate-200 p-4 shadow-sm"
-              style="background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-muted) 100%)"
-            >
-              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                Current assignment
-              </p>
-              <p class="mt-2 text-lg font-semibold text-slate-900">{{ assignmentDetails }}</p>
-              <p class="mt-2 text-sm leading-6 text-slate-600">
-                {{ assignmentSupportingText }}
-              </p>
-            </div>
-
-            <form class="space-y-4" @submit.prevent="handleAssignmentSubmit">
-              <div class="space-y-2">
-                <label for="transporter-id" class="block text-sm font-medium text-slate-900">
-                  Transporter selection
-                </label>
-                <select
-                  id="transporter-id"
-                  v-model="selectedTransporterId"
-                  aria-describedby="transporter-id-help"
-                  class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                >
-                  <option value="">Select a transporter</option>
-                  <option
-                    v-for="transporter in transporters"
-                    :key="transporter.id"
-                    :value="transporter.id"
-                  >
-                    {{ transporter.name }} ({{ transporter.id }})
-                  </option>
-                </select>
-                <p id="transporter-id-help" class="text-sm leading-6 text-slate-600">
-                  Choose from the existing seeded roster. Submitting without a selection shows a
-                  validation message before any assignment call is made.
-                </p>
-              </div>
-
-              <button
-                type="submit"
-                class="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
-                :disabled="isAssigning"
-              >
-                {{ assignmentButtonLabel }}
-              </button>
-            </form>
-
-            <div
-              v-if="assignmentFeedbackMessage"
-              class="rounded-xl border px-4 py-3 text-sm shadow-sm"
-              :class="assignmentFeedbackPanelClasses"
-              :role="assignmentFeedbackType === 'success' ? 'status' : 'alert'"
-              :aria-live="assignmentFeedbackType === 'success' ? 'polite' : 'assertive'"
-              aria-atomic="true"
-            >
-              {{ assignmentFeedbackMessage }}
-            </div>
-          </div>
-        </article>
-
-        <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-            Review focus
-          </p>
-
-          <div class="mt-4 space-y-3">
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p class="text-sm font-semibold text-slate-900">Status clarity</p>
-              <p class="mt-1 text-sm leading-6 text-slate-600">
-                Transport progress and assignment state stay separate for faster scanning.
-              </p>
-            </div>
-
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p class="text-sm font-semibold text-slate-900">Assignment confidence</p>
-              <p class="mt-1 text-sm leading-6 text-slate-600">
-                The active transporter and reassignment control stay together to reduce context switching.
-              </p>
-            </div>
-
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p class="text-sm font-semibold text-slate-900">Operational tone</p>
-              <p class="mt-1 text-sm leading-6 text-slate-600">
-                The layout matches the Jeje shell and list page for one credible logistics workspace.
-              </p>
-            </div>
-          </div>
-        </article>
-      </aside>
     </div>
   </section>
 </template>
