@@ -137,13 +137,13 @@ const getProgressPercent = (count: number) => {
 </script>
 
 <template>
-  <section class="space-y-6 lg:space-y-8">
+  <section class="space-y-7 lg:space-y-9">
     <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="h-1 w-full" style="background: var(--color-brand)"></div>
 
-      <div class="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)] lg:p-7">
-        <div class="space-y-4">
-          <div class="space-y-2">
+      <div class="grid gap-6 p-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)] lg:p-7">
+        <div class="space-y-5">
+          <div class="space-y-3">
             <p
               class="text-xs font-semibold uppercase tracking-[0.2em]"
               style="color: var(--color-brand-strong)"
@@ -153,7 +153,7 @@ const getProgressPercent = (count: number) => {
             <h2 class="text-2xl text-slate-900 sm:text-3xl lg:text-[2.35rem]">
               Operational visibility across assignments, routes, and live shipment progress.
             </h2>
-            <p class="max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">
+            <p class="max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
               Review the seeded shipment board, spot assignment gaps quickly, and open any
               shipment record for routing and transporter details without leaving this workspace.
             </p>
@@ -186,16 +186,16 @@ const getProgressPercent = (count: number) => {
           </p>
         </div>
 
-        <aside
-          class="rounded-xl border border-slate-200 p-4 shadow-sm"
-          style="background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-muted) 100%)"
-        >
+          <aside
+            class="rounded-xl border border-slate-200 p-5 shadow-sm"
+            style="background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-muted) 100%)"
+          >
           <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
             {{ hasShipments ? 'Control snapshot' : 'Board status' }}
           </p>
           <div
             v-if="hasShipments"
-            class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1"
+            class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-1"
           >
             <div>
               <p class="text-sm text-slate-600">Assignment coverage</p>
@@ -205,7 +205,7 @@ const getProgressPercent = (count: number) => {
               </p>
             </div>
 
-            <div class="space-y-2">
+            <div class="space-y-2.5">
               <div class="flex items-center justify-between text-sm text-slate-600">
                 <span>Route progress</span>
                 <span class="font-semibold text-slate-900">
@@ -230,7 +230,7 @@ const getProgressPercent = (count: number) => {
                   }"
                 ></div>
               </div>
-              <p class="text-sm text-slate-600">
+              <p class="text-sm leading-6 text-slate-600">
                 Tracks shipments that have left pending status or already reached delivery.
               </p>
             </div>
@@ -435,7 +435,9 @@ const getProgressPercent = (count: number) => {
               </p>
               <h3 class="mt-2 text-xl font-semibold text-slate-900">Assignment and movement overview</h3>
             </div>
-           
+            <p class="max-w-2xl text-sm leading-6 text-slate-600">
+              Desktop stays optimized for route scanning, while mobile keeps the same shipment context in cleaner stacked cards.
+            </p>
           </div>
         </div>
 
@@ -466,7 +468,7 @@ const getProgressPercent = (count: number) => {
                 </td>
 
                 <td class="px-5 py-4 lg:px-6">
-                  <div class="space-y-1.5">
+                  <div class="space-y-2">
                     <p class="text-sm font-semibold text-slate-900">
                       {{ shipment.origin }} to {{ shipment.destination }}
                     </p>
@@ -482,7 +484,7 @@ const getProgressPercent = (count: number) => {
                 </td>
 
                 <td class="px-5 py-4 lg:px-6">
-                  <div class="space-y-2">
+                  <div class="space-y-2.5">
                     <span
                       class="inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold"
                       :class="getTransportStatusClasses(shipment.transportStatus)"
@@ -496,7 +498,7 @@ const getProgressPercent = (count: number) => {
                 </td>
 
                 <td class="px-5 py-4 lg:px-6">
-                  <div class="space-y-2">
+                  <div class="space-y-2.5">
                     <span
                       class="inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold capitalize"
                       :class="getAssignmentStatusClasses(shipment.assignmentStatus)"
