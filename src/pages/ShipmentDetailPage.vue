@@ -230,12 +230,12 @@ watch(
 </script>
 
 <template>
-  <section class="space-y-6 lg:space-y-8">
+  <section class="space-y-7 lg:space-y-9">
     <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="h-1 w-full" style="background: var(--color-brand)"></div>
 
-      <div class="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.85fr)] lg:p-7">
-        <div class="space-y-4">
+      <div class="grid gap-6 p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.85fr)] lg:p-7">
+        <div class="space-y-5">
           <RouterLink
             :to="{ name: 'shipments-list' }"
             class="inline-flex w-fit items-center gap-2 text-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 transition hover:text-slate-900"
@@ -243,7 +243,7 @@ watch(
             Back to shipments
           </RouterLink>
 
-          <div class="space-y-3">
+          <div class="space-y-4">
             <p
               class="text-xs font-semibold uppercase tracking-[0.2em]"
               style="color: var(--color-brand-strong)"
@@ -255,7 +255,7 @@ watch(
               <h2 class="text-2xl text-slate-900 sm:text-3xl lg:text-[2.35rem]">
                 {{ shipmentTitle }}
               </h2>
-              <p class="max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">
+              <p class="max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
                 {{ shipmentSupportingCopy }}
               </p>
             </div>
@@ -295,7 +295,7 @@ watch(
               </p>
             </div>
 
-            <div class="grid gap-4 p-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:p-6">
+            <div class="grid gap-5 p-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:p-6">
               <div
                 class="rounded-xl border border-slate-200 p-4 shadow-sm"
                 style="background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-muted) 100%)"
@@ -309,7 +309,7 @@ watch(
                 </p>
               </div>
 
-              <form class="space-y-4" @submit.prevent="handleAssignmentSubmit">
+              <form class="space-y-5" @submit.prevent="handleAssignmentSubmit">
                 <div class="space-y-2">
                   <label for="transporter-id" class="block text-sm font-medium text-slate-900">
                     Transporter selection
@@ -330,8 +330,8 @@ watch(
                     </option>
                   </select>
                   <p id="transporter-id-help" class="text-sm leading-6 text-slate-600">
-                  Choose from the seeded roster. Submitting without a selection shows a validation
-                  message before assignment runs.
+                    Choose from the seeded roster. Submitting without a selection shows a validation
+                    message before assignment runs.
                   </p>
                 </div>
 
@@ -359,7 +359,7 @@ watch(
         </div>
 
         <aside
-          class="rounded-xl border border-slate-200 p-4 shadow-sm"
+          class="rounded-xl border border-slate-200 p-5 shadow-sm"
           style="background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-muted) 100%)"
         >
           <template v-if="selectedShipment">
@@ -367,7 +367,7 @@ watch(
               Dispatch snapshot
             </p>
 
-            <div class="mt-4 space-y-4">
+            <div class="mt-5 space-y-5">
               <div class="flex flex-wrap gap-2">
                 <span
                   class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold"
@@ -556,8 +556,8 @@ watch(
       </div>
     </div>
 
-    <div v-else-if="selectedShipment" class="space-y-4">
-      <div class="space-y-4">
+      <div v-else-if="selectedShipment" class="space-y-5">
+      <div class="space-y-5">
         <div class="grid gap-4 sm:grid-cols-2">
           <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Route</p>
@@ -620,8 +620,8 @@ watch(
               <h3 class="mt-2 text-xl font-semibold text-slate-900">Dispatch readiness summary</h3>
             </div>
 
-            <div class="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(17rem,0.9fr)] lg:p-6">
-              <div class="space-y-4">
+            <div class="grid gap-6 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(17rem,0.9fr)] lg:p-6">
+              <div class="space-y-5">
                 <div>
                   <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
                     Dispatch note
@@ -629,7 +629,7 @@ watch(
                   <p class="mt-2 text-sm leading-6 text-slate-600">{{ selectedShipment.route }}</p>
                 </div>
 
-                <p class="text-sm leading-6 text-slate-600">
+                <p class="text-sm leading-7 text-slate-600">
                   Keep route, vehicle fit, and assignment action aligned before dispatch.
                 </p>
               </div>
