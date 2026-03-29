@@ -122,6 +122,13 @@ const assignmentWorkspaceCopy = computed(() =>
     : 'Choose an available transporter from the seeded roster and submit to confirm assignment.',
 )
 
+const getTransporterOptionLabel = (transporter: (typeof transporters.value)[number]) => {
+  const availabilitySuffix = transporter.available ? '' : ' — unavailable'
+  return `${transporter.name} (${transporter.id})${availabilitySuffix}`
+}
+
+const isTransporterSelectable = (transporter: (typeof transporters.value)[number]) => transporter.available
+
 const assignmentButtonLabel = computed(() => {
   if (isAssigning.value) {
     return 'Assigning transporter...'
@@ -325,13 +332,15 @@ watch(
                       v-for="transporter in transporters"
                       :key="transporter.id"
                       :value="transporter.id"
+                      :disabled="!isTransporterSelectable(transporter)"
                     >
-                      {{ transporter.name }} ({{ transporter.id }})
+                      {{ getTransporterOptionLabel(transporter) }}
                     </option>
                   </select>
                   <p id="transporter-id-help" class="text-sm leading-6 text-slate-600">
-                    Choose from the seeded roster. Submitting without a selection shows a validation
-                    message before assignment runs.
+                    Choose from the seeded roster. Unavailable transporters stay visible but cannot
+                    be selected. Submitting without a selection shows a validation message before
+                    assignment runs.
                   </p>
                 </div>
 
