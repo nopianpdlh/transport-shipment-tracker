@@ -138,22 +138,21 @@ const getProgressPercent = (count: number) => {
 
 <template>
   <section class="space-y-7 lg:space-y-9">
-    <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <article class="isometric-hero overflow-hidden rounded-xl border border-slate-200 shadow-sm">
       <div class="h-1 w-full" style="background: var(--color-brand)"></div>
 
-      <div class="grid gap-6 p-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)] lg:p-7">
+      <div class="isometric-hero__content grid gap-7 p-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:p-7">
         <div class="space-y-5">
           <div class="space-y-3">
             <p
-              class="text-xs font-semibold uppercase tracking-[0.2em]"
-              style="color: var(--color-brand-strong)"
+              class="isometric-hero__eyebrow text-xs font-semibold uppercase tracking-[0.2em]"
             >
               Shipment dashboard
             </p>
-            <h2 class="text-2xl text-slate-900 sm:text-3xl lg:text-[2.35rem]">
+            <h2 class="isometric-hero__title text-2xl sm:text-3xl lg:text-[2.6rem]">
               Operational visibility across assignments, routes, and live shipment progress.
             </h2>
-            <p class="max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
+            <p class="isometric-hero__copy max-w-3xl text-sm leading-7 sm:text-base">
               Review the seeded shipment board, spot assignment gaps quickly, and open any
               shipment record for routing and transporter details without leaving this workspace.
             </p>
@@ -161,17 +160,17 @@ const getProgressPercent = (count: number) => {
 
           <div
             v-if="hasShipments"
-            class="flex flex-wrap gap-3 text-sm text-slate-600"
+            class="flex flex-wrap gap-3 text-sm"
           >
-            <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">
+            <div class="isometric-hero__chip inline-flex items-center gap-2 rounded-full px-3 py-1.5">
               <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
               <span>{{ assignedShipments }} assigned</span>
             </div>
-            <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">
+            <div class="isometric-hero__chip inline-flex items-center gap-2 rounded-full px-3 py-1.5">
               <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
               <span>{{ unassignedShipments }} awaiting assignment</span>
             </div>
-            <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">
+            <div class="isometric-hero__chip inline-flex items-center gap-2 rounded-full px-3 py-1.5">
               <span class="h-2.5 w-2.5 rounded-full bg-sky-500"></span>
               <span>{{ liveProgressCount }} active or completed movements</span>
             </div>
@@ -179,72 +178,79 @@ const getProgressPercent = (count: number) => {
 
           <p
             v-else
-            class="text-sm leading-6 text-slate-600"
+            class="isometric-hero__copy text-sm leading-6"
           >
             Summary metrics will appear here once seeded shipment data has been loaded into the
             dashboard.
           </p>
         </div>
 
-          <aside
-            class="rounded-xl border border-slate-200 p-5 shadow-sm"
-            style="background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface-muted) 100%)"
-          >
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-            {{ hasShipments ? 'Control snapshot' : 'Board status' }}
-          </p>
-          <div
-            v-if="hasShipments"
-            class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-1"
-          >
-            <div>
-              <p class="text-sm text-slate-600">Assignment coverage</p>
-              <p class="mt-1 text-3xl font-semibold text-slate-900">{{ assignmentCoverage }}%</p>
-              <p class="mt-1 text-sm text-slate-600">
-                {{ assignedShipments }} of {{ totalShipments }} shipments already have transporters.
+        <aside class="isometric-hero__stage">
+          <div class="isometric-hero__grid" :class="{ 'isometric-hero__grid--idle': !hasShipments }">
+            <article class="isometric-card isometric-card--primary" style="--float-delay: 0s">
+              <p class="isometric-card__eyebrow">Visible shipments</p>
+              <p class="isometric-card__value">{{ hasShipments ? totalShipments : '—' }}</p>
+              <p class="isometric-card__copy">
+                {{ hasShipments ? 'Current seeded records visible in one control surface.' : 'Shipment data is still loading into the hero grid.' }}
               </p>
-            </div>
+            </article>
 
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between text-sm text-slate-600">
-                <span>Route progress</span>
-                <span class="font-semibold text-slate-900">
-                  {{ deliveredShipments }} delivered / {{ inTransitShipments }} in transit
-                </span>
+            <article class="isometric-card isometric-card--accent" style="--float-delay: 0.45s">
+              <p class="isometric-card__eyebrow">Coverage</p>
+              <p class="isometric-card__value">{{ hasShipments ? `${assignmentCoverage}%` : '—' }}</p>
+              <p class="isometric-card__copy">
+                {{ hasShipments ? `${assignedShipments} linked / ${unassignedShipments} pending` : 'Coverage will appear after the shipment feed is ready.' }}
+              </p>
+            </article>
+
+            <article class="isometric-card isometric-card--compact" style="--float-delay: 0.9s">
+              <p class="isometric-card__eyebrow">Active lanes</p>
+              <p class="isometric-card__value">{{ hasShipments ? liveProgressCount : '—' }}</p>
+              <p class="isometric-card__copy">
+                {{ hasShipments ? 'In transit plus delivered records.' : 'Movement totals are waiting for live counts.' }}
+              </p>
+            </article>
+
+            <article class="isometric-card isometric-card--progress" style="--float-delay: 1.3s">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="isometric-card__eyebrow">Movement mix</p>
+                  <p class="isometric-card__copy">Shows how the board is distributed across pending, active, and delivered states.</p>
+                </div>
+                <span class="isometric-card__meta">{{ hasShipments ? `${deliveredShipments}/${totalShipments}` : 'Idle' }}</span>
               </div>
-              <div
-                class="h-2 overflow-hidden rounded-full bg-slate-200"
-                role="progressbar"
-                aria-label="Route progress"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                :aria-valuenow="getProgressPercent(liveProgressCount)"
-                :aria-valuetext="`${liveProgressCount} of ${totalShipments} shipments in progress or delivered`"
-              >
+
+              <div class="mt-4 space-y-3">
                 <div
-                  class="h-full rounded-full"
-                  aria-hidden="true"
-                  style="background: linear-gradient(90deg, var(--color-brand) 0%, var(--color-brand-hover) 100%)"
-                  :style="{
-                    width: `${getProgressPercent(liveProgressCount)}%`,
-                  }"
-                ></div>
+                  v-for="status in progressSnapshot"
+                  :key="status.label"
+                  class="space-y-1.5"
+                >
+                  <div class="flex items-center justify-between text-xs font-medium uppercase tracking-[0.16em] text-white/70">
+                    <span>{{ status.label }}</span>
+                    <span class="text-white">{{ status.count }}</span>
+                  </div>
+                  <div
+                    class="h-2 overflow-hidden rounded-full bg-white/10"
+                    role="progressbar"
+                    :aria-label="`${status.label} shipment share`"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    :aria-valuenow="getProgressPercent(status.count)"
+                    :aria-valuetext="`${status.count} of ${totalShipments} shipments are ${status.label.toLowerCase()}`"
+                  >
+                    <div
+                      class="h-full rounded-full"
+                      :class="status.accentClass"
+                      aria-hidden="true"
+                      :style="{
+                        width: `${getProgressPercent(status.count)}%`,
+                      }"
+                    ></div>
+                  </div>
+                </div>
               </div>
-              <p class="text-sm leading-6 text-slate-600">
-                Tracks shipments that have left pending status or already reached delivery.
-              </p>
-            </div>
-          </div>
-
-          <div
-            v-else
-            class="mt-4 space-y-3"
-          >
-            <p class="text-lg font-semibold text-slate-900">Awaiting shipment data</p>
-            <p class="text-sm leading-6 text-slate-600">
-              This panel will switch to live assignment coverage and route progress as soon as the
-              shipment list is available.
-            </p>
+            </article>
           </div>
         </aside>
       </div>
@@ -435,9 +441,6 @@ const getProgressPercent = (count: number) => {
               </p>
               <h3 class="mt-2 text-xl font-semibold text-slate-900">Assignment and movement overview</h3>
             </div>
-            <p class="max-w-2xl text-sm leading-6 text-slate-600">
-              Desktop stays optimized for route scanning, while mobile keeps the same shipment context in cleaner stacked cards.
-            </p>
           </div>
         </div>
 
